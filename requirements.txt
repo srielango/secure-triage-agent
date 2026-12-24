@@ -1,0 +1,18 @@
+# Core graph orchestration & durable SQLite checkpointing
+langgraph>=0.3.0
+langgraph-checkpoint-sqlite>=2.0.0
+
+# LLM provider SDK (Gemini Flash / Flash-Lite via Google AI Studio free tier)
+google-genai>=1.0.0
+
+# Typed schemas, structured output validation & config loading
+pydantic>=2.0.0
+python-dotenv>=1.0.0
+
+# Automated tests (zero-LLM-cost unit & routing tests)
+pytest>=8.0.0
+
+# Optional swap-in provider (uncomment when activating the Claude adapter)
+# anthropic>=0.40.0
+
+# Note: sqlite3, hashlib, re, json, argparse, and logging are Python stdlib.
