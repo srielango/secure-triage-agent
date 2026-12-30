@@ -92,8 +92,8 @@ Copy-Item .env.example .env
 ```env
 LLM_PROVIDER=gemini
 API_KEY=your_google_ai_studio_key
-GUARDRAIL_MODEL=gemini-2.5-flash-lite
-TRIAGE_MODEL=gemini-2.5-flash
+GUARDRAIL_MODEL=gemini-3.5-flash-lite
+TRIAGE_MODEL=gemini-3.8-flash
 ```
 
 Alternatively, set them for the current PowerShell session only (nothing written to disk):
@@ -101,8 +101,8 @@ Alternatively, set them for the current PowerShell session only (nothing written
 ```powershell
 $env:LLM_PROVIDER = "gemini"
 $env:API_KEY = "your_google_ai_studio_key"
-$env:GUARDRAIL_MODEL = "gemini-2.5-flash-lite"
-$env:TRIAGE_MODEL = "gemini-2.5-flash"
+$env:GUARDRAIL_MODEL = "gemini-3.5-flash-lite"
+$env:TRIAGE_MODEL = "gemini-3.8-flash"
 ```
 
 ### 5. Run the Dual-Role CLI

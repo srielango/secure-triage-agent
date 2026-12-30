@@ -153,6 +153,14 @@ def test_gemini_triage_includes_refinement_feedback_tag() -> None:
     assert result.confidence_score == pytest.approx(0.93)
     assert "<refinement_feedback>" in fake_client.models.calls[0]["contents"]
 
+    config = fake_client.models.calls[0]["config"]
+    assert config.response_schema is None
+    json_schema = config.response_json_schema
+    assert json_schema["additionalProperties"] is False
+    assert "$defs" in json_schema
+    assert "maxLength" not in json_schema["properties"]["summary"]
+    assert "default" not in json_schema["properties"]["needs_refinement_reason"]
+
 
 def test_gemini_fails_closed_on_invalid_json_or_schema() -> None:
     fake_client = _FakeClient(response_text='{"verdict": "BOGUS", "confidence_score": 2.0}')

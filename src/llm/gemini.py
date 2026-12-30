@@ -26,6 +26,59 @@ from src.models import GuardrailResult, TriageResult
 
 SchemaT = TypeVar("SchemaT", bound=BaseModel)
 
+# Subset of JSON Schema keywords accepted by Gemini `response_json_schema`.
+_GEMINI_ALLOWED_SCHEMA_KEYS = frozenset(
+    {
+        "$id",
+        "$defs",
+        "$ref",
+        "$anchor",
+        "type",
+        "format",
+        "title",
+        "description",
+        "enum",
+        "items",
+        "prefixItems",
+        "minItems",
+        "maxItems",
+        "minimum",
+        "maximum",
+        "anyOf",
+        "oneOf",
+        "properties",
+        "additionalProperties",
+        "required",
+    }
+)
+
+
+def _to_gemini_json_schema(node: Any) -> Any:
+    """Filter a Pydantic JSON Schema down to Gemini-supported keywords.
+
+    Keeps `$defs`, `$ref`, `anyOf`, and `additionalProperties` while dropping
+    keywords such as `maxLength` / `default` that Gemini's schema endpoint may
+    reject. Full constraints remain enforced locally via `model_validate_json`.
+    """
+    if isinstance(node, list):
+        return [_to_gemini_json_schema(item) for item in node]
+    if not isinstance(node, dict):
+        return node
+
+    filtered: dict[str, Any] = {}
+    for key, value in node.items():
+        if key not in _GEMINI_ALLOWED_SCHEMA_KEYS:
+            continue
+        if key in {"$defs", "properties"} and isinstance(value, dict):
+            # Map keys are user-defined schema/field names, not JSON Schema keywords.
+            filtered[key] = {
+                name: _to_gemini_json_schema(subschema)
+                for name, subschema in value.items()
+            }
+        else:
+            filtered[key] = _to_gemini_json_schema(value)
+    return filtered
+
 
 class GeminiAdapter:
     """`LLMAdapter` implementation backed by Google's `google-genai` SDK."""
@@ -71,7 +124,7 @@ class GeminiAdapter:
             system_instruction=system_prompt,
             temperature=temperature,
             response_mime_type="application/json",
-            response_schema=schema,
+            response_json_schema=_to_gemini_json_schema(schema.model_json_schema()),
         )
         try:
             response = self._client.models.generate_content(
