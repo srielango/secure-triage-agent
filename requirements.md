@@ -89,7 +89,7 @@ User Input (Submitter)
   3. Record final lineage in immutable audit_log.db ──► END
 ```
 
-### Design Invariants (Key Interview Talking Points)
+### Design Invariants
 
 1. **Fail-Closed Defaults:** Unparseable model JSON, exhausted retry caps, low confidence, or high-risk verdicts never silently auto-approve—they halt and escalate to human review.
 2. **Bounded Cost & Latency:** Tier 1 eliminates bad payloads at zero token cost; Tier 2 uses a smaller/faster model before invoking the Tier 3 model; Tier 3 enforces `max_retries = 2`.
@@ -117,15 +117,3 @@ Minimum required lineage fields per completed/blocked/reviewed decision:
 | `hitl_decision` | `TEXT NOT NULL` | `NOT_REQUIRED`, `AUTO_BLOCKED`, `APPROVED`, `REJECTED` |
 | `reviewer_role` | `TEXT NOT NULL` | `system`, `end_user`, or `security_analyst` |
 | `notes` | `TEXT` | Sanitized summary / analyst rationale (no raw PII) |
-
----
-
-## 5. Planned Step-by-Step Build Sequence
-
-1. **Step 1 (Current):** Folder structure, `requirements.txt`, `requirements.md`.
-2. **Step 2:** Config (`.env.example`, `.gitignore`, `src/config.py`) and shared schemas/state (`src/models.py`).
-3. **Step 3:** Tier 1 deterministic fast filter (`src/guardrails/deterministic.py`) + unit tests.
-4. **Step 4:** Immutable SQLite audit log (`src/storage/audit.py`) + immutability tests.
-5. **Step 5:** Model-agnostic `LLMAdapter` (`src/llm/base.py`, `src/llm/gemini.py`, `src/llm/claude.py` stub).
-6. **Step 6:** LangGraph nodes & `StateGraph` workflow (`src/graph/nodes.py`, `src/graph/workflow.py`) with `SqliteSaver` and `interrupt()`.
-7. **Step 7:** Dual-role CLI (`src/cli.py`), synthetic test cases (`data/synthetic_cases.json`), and end-to-end verification.
